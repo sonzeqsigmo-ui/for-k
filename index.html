@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>for k</title>
+<script src="https://telegram.org"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;background:#050507;color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+.hdr{padding:18px 16px 4px;text-align:center;z-index:2}
+.phr{font:600 20px monospace;letter-spacing:.08em;color:#f4f4f6;min-height:26px}
+.cur{display:inline-block;width:2px;height:19px;background:#ff3b6b;vertical-align:middle;margin-left:3px;animation:b 1s step-end infinite}
+@keyframes b{50%{opacity:0}}
+#st{flex:1;width:100%;min-height:320px;position:relative;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+.ftr{padding:8px 14px 20px;display:flex;flex-direction:column;align-items:center;gap:9px;z-index:2;background:linear-gradient(to top,#050507 60%,transparent)}
+.row{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.btn{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#d6d6de;font-size:13px;padding:7px 12px;border-radius:99px}
+.btn.on{background:rgba(255,59,107,.2);border-color:rgba(255,59,107,.7);color:#fff}
+.hnt{font-size:11px;color:rgba(255,255,255,.35)}
+</style>
+</head>
+<body>
+<div class="hdr"><div class="phr"><span id="t"></span><span class="cur"></span></div></div>
+<div id="st"><canvas id="c"></canvas></div>
+<div class="ftr">
+  <div class="row">
+    <button class="btn on" data-p="к*k*люблю*luvv*u*" data-d="for k:">к • k • люблю • luvv u</button>
+    <button class="btn" data-p="k*к*k*к*люблю*" data-d="для k:">к • k • люблю</button>
+    <button class="btn" data-p="luvv*u*k*к*" data-d="luvv u, k:">luvv u • k</button>
+    <button class="btn" id="rb">распустить заново</button>
+  </div>
+  <div class="hnt">потяни пальцем, чтобы покрутить розу</div>
+</div>
+<script>
+if(window.Telegram&&Telegram.WebApp){const g=Telegram.WebApp;g.ready();g.expand();g.setHeaderColor&&g.setHeaderColor("#050507");g.setBackgroundColor&&g.setBackgroundColor("#050507")}
+const cv=document.getElementById("c"),cx=cv.getContext("2d"),st=document.getElementById("st"),te=document.getElementById("t");
+let pat="к*k*люблю*luvv*u*",dsp="for k:",ti=0,lt=0;
+function setD(s){dsp=s;ti=0;te.textContent=""}
+setD("for k:");
+const L=[[3,.42],[5,.56],[6,.72],[8,.88],[9,1.04],[11,1.18]];
+let rY=0,rX=.52,sp=1,dr=0,lx=0,ly=0,bs=performance.now();
+const eo=t=>1-Math.pow(1-t,3),mx=(a,b,t)=>a+(b-a)*t;
+function getSize(){
+  const r=st.getBoundingClientRect();
+  return{w:r.width>10?r.width:window.innerWidth,h:r.height>10?r.height:Math.max(300,window.innerHeight-150)}
+}
+function rs(){const d=Math.min(devicePixelRatio||1,2),{w,h}=getSize();cv.width=w*d;cv.height=h*d;cx.setTransform(d,0,0,d,0,0)}
+addEventListener("resize",rs);rs();setTimeout(rs,100);setTimeout(rs,400);
+st.addEventListener("pointerdown",e=>{dr=1;sp=0;lx=e.clientX;ly=e.clientY});
+addEventListener("pointermove",e=>{if(!dr)return;rY+=(e.clientX-lx)*.012;rX=Math.max(-.2,Math.min(1.25,rX+(e.clientY-ly)*.01));lx=e.clientX;ly=e.clientY});
+addEventListener("pointerup",()=>{dr=0;sp=1});
+document.querySelectorAll(".btn[data-p]").forEach(b=>b.onclick=()=>{document.querySelectorAll(".btn[data-p]").forEach(x=>x.classList.remove("on"));b.classList.add("on");pat=b.dataset.p;setD(b.dataset.d)});
+document.getElementById("rb").onclick=()=>{bs=performance.now();setD(dsp)};
+function col(l){
+  if(l>.86){const t=(l-.86)/.14;return`rgb(255,${150+t*105|0},${170+t*85|0})`}
+  if(l>.45){const t=(l-.45)/.41;return`rgb(${165+t*90|0},${12+t*115|0},${42+t*110|0})`}
+  const t=Math.max(0,l/.45);return`rgb(${42+t*123|0},${4+t*8|0},${14+t*28|0})`
+}
+function loop(now){
+  if(now-lt>90&&ti<dsp.length){ti++;te.textContent=dsp.slice(0,ti);lt=now}
+  const{w,h}=getSize();
+  if(cv.width===0)rs();
+  cx.clearRect(0,0,w,h);
+  const cw=w<380?7.5:8.5,ch=w<380?11.5:13,cols=w/cw|0,rows=h/ch|0;
+  if(cols>0&&rows>0){
+    const n=cols*rows,zb=new Float32Array(n),cb=new Array(n),lb=new Float32Array(n);zb.fill(-999);
+    const bl=eo(Math.min(1,(now-bs)/3200));if(sp)rY+=.011;
+    const cY=Math.cos(rY),sY=Math.sin(rY),cX=Math.cos(rX),sX=Math.sin(rX);
+    const sc=Math.min(w,h)*.34,ox=cols*.5,oy=rows*.52;
+    function pt(px,py,pz,nx,ny,nz,ci){
+      const x1=px*cY-pz*sY,z1=px*sY+pz*cY,y2=py*cX-z1*sX,z2=py*sX+z1*cX;
+      const nx1=nx*cY-nz*sY,nz1=nx*sY+nz*cY,ny2=ny*cX-nz1*sX,nz2=ny*sX+nz1*cX;
+      const dp=3.2+z2;if(dp<=.2)return;
+      const iz=1/dp,sx=Math.round(ox+x1*sc*iz*3.2/cw),sy=Math.round(oy+y2*sc*iz*3.2/ch);
+      if(sx<0||sx>=cols||sy<0||sy>=rows)return;
+      const i=sy*cols+sx;
+      if(z2>zb[i]){zb[i]=z2;const df=Math.max(0,-nx1*.36-ny2*.79+nz2*.5),rm=Math.pow(1-Math.abs(nz2),2.2)*.35;lb[i]=Math.min(1,.14+df*.78+rm);cb[i]=pat[ci%pat.length]}
+    }
+    for(let l=0;l<L.length;l++){
+      const[k,len]=L[l],lbl=eo(Math.max(0,Math.min(1,bl*1.35-l*.06)));
+      for(let i=0;i<k;i++){
+        const ph=2*Math.PI*i/k+l*.78,cp=Math.cos(ph),sp2=Math.sin(ph);
+        const tl=mx(.08,.26+l*.21,lbl),cl=(.18+l*.08)*lbl;
+        for(let iu=0;iu<=24;iu++){
+          const u=iu/24,rb=u*len,a=tl+cl*u*u,wd=len*Math.pow(Math.sin(Math.PI*u),.75)*.62;
+          for(let iv=-20;iv<=20;iv++){
+            const vn=iv/20,v=vn*wd,cup=vn*vn*.16*(.4+.6*u);
+            const lr=rb*Math.sin(a)+cup*.35,ly2=-rb*Math.cos(a)+cup*.45+l*.03;
+            const px=lr*cp-v*sp2,pz=lr*sp2+v*cp,py=ly2+.35;
+            let nx=cp*Math.cos(a)-sp2*vn*.65,ny=-Math.sin(a)-.35,nz=sp2*Math.cos(a)+cp*vn*.65;
+            const nl=Math.hypot(nx,ny,nz)||1;
+            pt(px,py,pz,nx/nl,ny/nl,nz/nl,iu*3+Math.abs(iv)+i*2+l);
+          }
+        }
+      }
+    }
+    for(let s=0;s<22;s++){const t=s/22,sy=.35+t*.68,sx=Math.sin(t*2.5)*.04;for(let r=-1;r<=1;r++)pt(sx+r*.018,sy,0,r*.5,0,.85,s+r+2)}
+    cx.font=`600 ${w<380?10.5:12}px monospace`;cx.textAlign="center";cx.textBaseline="middle";
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const i=r*cols+c;if(cb[i]){cx.fillStyle=col(lb[i]);cx.fillText(cb[i],c*cw+cw*.5,r*ch+ch*.5)}}
+  }
+  requestAnimationFrame(loop)
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
